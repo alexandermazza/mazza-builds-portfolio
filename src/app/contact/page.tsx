@@ -24,10 +24,13 @@ const NOTICES: Record<string, ReactNode> = {
 
 export default async function ContactPage({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
   const { status } = await searchParams;
+  // stamped once per request, so /api/contact can tell a person's pace from a bot's
+  // eslint-disable-next-line react-hooks/purity
+  const at = Date.now();
   const notice = status && Object.hasOwn(NOTICES, status) ? NOTICES[status] : undefined;
   return (
     <main className={styles.main}>
-      <ContactNote>
+      <ContactNote at={at}>
         <p className={`${styles.eyebrow} ${styles.rise}`} style={beat(0)}>
           Get in touch
         </p>

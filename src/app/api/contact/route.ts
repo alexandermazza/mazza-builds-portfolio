@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
-import { validateContact, type ContactField } from "@/lib/contact-rules";
+import { looksAutomated, validateContact, type ContactField } from "@/lib/contact-rules";
 
 // the API keeps its own wording; the page shows the RULES text before it ever posts
 const ERRORS: Record<ContactField, string> = {
@@ -33,6 +33,8 @@ export async function POST(request: Request) {
   if (!result.ok) {
     return reply("invalid", { success: false, error: ERRORS[result.field] }, 400);
   }
+  // a bot gets the same answer as a real send, so it has nothing to adapt to
+  if (looksAutomated(input, Date.now())) return reply("sent", { success: true }, 200);
   const { name, email, message } = result.value;
 
   try {

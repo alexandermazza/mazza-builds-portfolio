@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { validateContact } from "./contact-rules.ts";
+import { MIN_FILL_MS, looksAutomated, validateContact } from "./contact-rules.ts";
 
 const good = { name: "Jordan Lee", email: "jordan@example.com", message: "Quick question." };
 
@@ -50,4 +50,14 @@ test("non-string fields fail", () => {
       assert.equal(result.ok === false && result.field, field);
     }
   }
+});
+
+test("looksAutomated: a filled trap, a fast post or a missing time is a bot; a slow clean post is not", () => {
+  const now = 1_000_000;
+  assert.equal(looksAutomated({ subject: "", t: String(now - MIN_FILL_MS) }, now), false);
+  assert.equal(looksAutomated({ t: now - 60_000 }, now), false);
+  assert.equal(looksAutomated({ subject: "Buy bags", t: now - 60_000 }, now), true);
+  assert.equal(looksAutomated({ subject: "", t: now - 500 }, now), true);
+  assert.equal(looksAutomated({ subject: "" }, now), true);
+  assert.equal(looksAutomated({ subject: "", t: "soon" }, now), true);
 });

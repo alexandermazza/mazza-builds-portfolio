@@ -13,6 +13,8 @@
 .title { margin: 0; font-family: var(--display); font-weight: 900; text-transform: uppercase; font-size: clamp(72px, 13vw, 184px); line-height: 0.84; letter-spacing: -0.01em; }
 .intro { margin: 24px 0 0; max-width: 34ch; font-size: clamp(18px, 1.6vw, 21px); line-height: 1.5; color: var(--ink-2); }
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* the bot trap: off screen, not display none, which some bots skip */
+.trap { position: absolute; left: -9999px; }
 
 /* entrance: everything rises in, one beat apart. Backwards fill, not forwards, so once it ends it stops holding
    opacity and the note's fade away and back can run. */
