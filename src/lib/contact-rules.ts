@@ -20,3 +20,12 @@ export function validateContact(
   }
   return { ok: true, value };
 }
+
+// Bots fill every field they find and post within a second or two; people do neither. The note carries a
+// trap field ("subject") nobody can see, and the time the page was served ("t").
+export const MIN_FILL_MS = 3000;
+
+export function looksAutomated(input: { subject?: unknown; t?: unknown }, now: number): boolean {
+  // a missing or junk t gives NaN, which fails the comparison, so a bare POST counts as a bot
+  return Boolean(input.subject) || !(now - Number(input.t) >= MIN_FILL_MS);
+}

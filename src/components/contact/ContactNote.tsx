@@ -30,8 +30,8 @@ const rise = (d: number) => ({ "--d": d }) as CSSProperties;
 // "sent" and "back" keep the note faded for a beat while it leaves or returns
 type Stage = "note" | "sent" | "done" | "back";
 
-/** The fill-in-the-blank note, its thank-you, the plane and the direct links. children is the page's heading. */
-export function ContactNote({ children }: { children: ReactNode }) {
+/** The fill-in-the-blank note, its thank-you, the plane and the direct links. children is the page's heading; at is when the server sent the page. */
+export function ContactNote({ children, at }: { children: ReactNode; at: number }) {
   const [values, setValues] = useState(EMPTY);
   const [tried, setTried] = useState(false);
   const [send, setSend] = useState<"idle" | "sending" | "failed">("idle");
@@ -73,7 +73,9 @@ export function ContactNote({ children }: { children: ReactNode }) {
     }
     setSend("sending");
     // hold at least the mockup's 1.1s, so the button's paper plane finishes flying off even on a quick reply
-    const [ok] = await Promise.all([post(result.value), new Promise((r) => setTimeout(r, 1100))]);
+    const form = new FormData(e.currentTarget);
+    const body = { ...result.value, subject: form.get("subject"), t: form.get("t") };
+    const [ok] = await Promise.all([post(body), new Promise((r) => setTimeout(r, 1100))]);
     if (!ok) {
       setSend("failed");
       return;
@@ -126,6 +128,11 @@ export function ContactNote({ children }: { children: ReactNode }) {
               {chars ? `${chars} characters` : ""}
             </span>
           </div>
+          {/* for bots only: nobody can see or reach this field, so anything in it marks the post as spam */}
+          <div className={styles.trap} aria-hidden="true">
+            <input name="subject" type="text" tabIndex={-1} autoComplete="off" />
+          </div>
+          <input type="hidden" name="t" value={at} />
           <p className={styles.hint} id="hint" aria-live="polite">
             {tried && first ? RULES[first][1] : ""}
           </p>
@@ -181,7 +188,7 @@ export function ContactNote({ children }: { children: ReactNode }) {
   );
 }
 
-async function post(value: Record<ContactField, string>) {
+async function post(value: object) {
   try {
     const res = await fetch("/api/contact", {
       method: "POST",
