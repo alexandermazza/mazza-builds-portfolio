@@ -8,8 +8,8 @@ type Item = [id: string, name: string, note: string];
 type Tool = [id: string, name: string, note: string, sources: string[], teams: string[]];
 
 // where data lives -> what I built -> who uses it
-const SRC: Item[] = [["hubspot", "HubSpot", "The sales system"], ["gong", "Gong", "Recorded sales calls"], ["web", "The open web", "Company websites"], ["semrush", "Semrush", "Website traffic"], ["notes", "Meeting notes", "Every call, written down"]];
-const TEAMS: Item[] = [["lead", "Leadership", "CEO and department heads"], ["sales", "Sales", "Reps and SDRs"], ["am", "Account managers", "Existing customers"], ["mkt", "Marketing", "Campaigns and lists"], ["events", "Events team", "Conferences and dinners"]];
+const SRC: Item[] = [["hubspot", "HubSpot", "The sales system"], ["gong", "Gong", "Recorded sales calls"], ["web", "The open web", "Company websites"], ["semrush", "Semrush", "Website traffic"], ["notes", "Meeting notes", "Every call, written down"], ["slack", "Slack", "Team conversations"], ["github", "GitHub", "Code changes"], ["linear", "Linear", "The team's task tracker"]];
+const TEAMS: Item[] = [["lead", "Leadership", "CEO and department heads"], ["sales", "Sales", "Reps and SDRs"], ["am", "Account managers", "Existing customers"], ["mkt", "Marketing", "Campaigns and lists"], ["events", "Events team", "Conferences and dinners"], ["ops", "Operations", "Runs internal operations"]];
 const TOOLS: Tool[] = [
   ["distill", "Distill", "Every number in one place", ["hubspot", "gong", "web"], ["lead", "sales", "am", "mkt"]],
   ["path", "Path", "Who's warm, and what to do next", ["hubspot", "web"], ["sales", "mkt", "lead"]],
@@ -22,6 +22,7 @@ const TOOLS: Tool[] = [
   ["vendor", "Vendor Fingerprint", "Which booking software they use", ["web"], ["sales"]],
   ["enricher", "Semrush Enricher", "Traffic for a whole list", ["semrush", "hubspot"], ["sales"]],
   ["trailmix", "Trailmix", "To-dos from every meeting", ["notes"], ["sales", "am", "mkt"]],
+  ["shepherd", "Shepherd", "Linear kept current, asks first", ["notes", "slack", "github", "linear"], ["ops"]],
 ];
 const WIRES = TOOLS.flatMap(([t, , , srcs, teams]) => [...srcs.map((s) => ({ a: s, b: t })), ...teams.map((m) => ({ a: t, b: m }))]);
 

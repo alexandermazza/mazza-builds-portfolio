@@ -127,7 +127,7 @@ async function transit() {
   const stops = await page.locator('#graph a[href^="/projects/"]').evaluateAll((els) => els.map((a) => a.getAttribute("href")));
   check(stops.length === projects.length, `the transit map has ${stops.length} stops, not ${projects.length}`);
   check(projects.every((p) => stops.includes(`/projects/${p.slug}`)), "a project is missing from the transit map");
-  check((await chips(page)) === 10, `desktop shows ${await chips(page)} line chips, not 10`);
+  check((await chips(page)) === 12, `desktop shows ${await chips(page)} line chips, not 12`);
 
   // a stop the drawing has not reached yet still shows the moment it takes focus
   await page.locator("#graph h2").scrollIntoViewIfNeeded();
@@ -143,7 +143,7 @@ async function transit() {
   await page.getByRole("button", { name: /^Claude/ }).click();
   check((await page.getByRole("button", { name: /^Claude/ }).getAttribute("aria-pressed")) === "true", "the Claude chip is not pressed after a click");
   const note = (await page.locator("#graph [aria-live]").textContent()) ?? "";
-  check(note.includes("Claude runs through 6 projects"), `following Claude says "${note}"`);
+  check(note.includes("Claude runs through 7 projects"), `following Claude says "${note}"`);
 
   await page.locator('#graph a[href="/projects/distill"]').click();
   await page.waitForURL("**/projects/distill", { timeout: 10000 }).catch(() => check(false, `clicking the Distill stop went to ${page.url()}`));
