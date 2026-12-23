@@ -247,6 +247,32 @@ export const projects: Project[] = [
     ],
   },
   {
+    slug: "shepherd",
+    half: "day",
+    name: "Shepherd",
+    kind: "Slack bot at Freshpaint",
+    line: "Keeps the operations team's project tracker current, and asks before changing anything.",
+    what:
+      "A few times each workday, Shepherd reads what each person on the operations team did: their meetings, Slack conversations, code changes and open tasks. It works out what should change in the team's task tracker and sends each person a private Slack message with its suggestions, each one a plain question with links to what it saw.",
+    why:
+      "Most of the team's day-to-day work never made it into the tracker, so leadership couldn't see how much was getting done. An earlier attempt posted messages that were hard to read and hard to trust. Shepherd writes in plain English, shows its evidence, and never changes anything until the person clicks Yes.",
+    impact:
+      "The tracker stays current without anyone having to remember to update it, and every change still has a person behind it.",
+    fill: "#1f44e8",
+    markColor: "#ffffff",
+    textColor: "#ffffff",
+    bento: "xl",
+    mark: { type: "stencil", src: "/projects/shepherd/stencil.png" },
+    context:
+      "Freshpaint's operations team tracks its work in Linear, but much of what people actually do shows up only in meetings, Slack and GitHub, so most of it never reached the tracker. Leadership wanted visibility into how much work the team does and how many requests come in. A first attempt, a scheduled Claude skill, posted as a person so nobody got notified, referred to issues by codes with no links, and gave no way to tell whether it had read anything. It failed on readability and trust before anyone could judge its suggestions.",
+    build:
+      "A TypeScript service on one always-on Fly.io machine, with SQLite on a volume, because the Slack connection and the per-person scheduler have to stay up. Code collects each source (Slack, Granola meeting notes through its MCP server, GitHub pull requests and commits, and Linear) and keeps a link for every item, so every piece of evidence is real and every run logs what it read. A filter drops secrets and excluded customer content before anything reaches the model, and skips the run entirely if that exclusion list can't be read. One Claude call with structured output returns suggestions, each with a kind, a one-sentence reason, its evidence and a confidence, and code enforces the hard rules: only the person's own issues, Done only with a merged pull request or a clear statement that the work is finished, and never initiatives. A Slack bot in Socket Mode sends the suggestions as Yes, No and Edit cards. Only a click lets the Linear writer apply a change, after re-checking Linear's current state, and each suggestion applies at most once. Every decision is saved and fed back into later runs as examples. Raw message and meeting text is never stored, only links and short labels. People can also DM Shepherd: it answers questions from Linear with read-only tools and turns requests into cards that still need a click.",
+    result:
+      "Deployed on Fly.io behind Freshpaint's internal sign-in. It sends morning briefs, midday and evening suggestions, Monday project-update proposals and done checks, and routes new work to Triage, all without writing to Linear until someone says Yes.",
+    tags: ["TypeScript", "Claude API", "Slack API", "SQLite"],
+    links: [],
+  },
+  {
     slug: "persona-automator",
     half: "day",
     name: "Persona Automator",
