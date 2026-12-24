@@ -251,24 +251,24 @@ export const projects: Project[] = [
     half: "day",
     name: "Shepherd",
     kind: "Slack bot at Freshpaint",
-    line: "Keeps the operations team's project tracker current, and asks before changing anything.",
+    line: "Keeps Linear up to date from Slack, meetings, and GitHub, asking in Slack before it edits anything.",
     what:
-      "A few times each workday, Shepherd reads what each person on the operations team did: their meetings, Slack conversations, code changes and open tasks. It works out what should change in the team's task tracker and sends each person a private Slack message with its suggestions, each one a plain question with links to what it saw.",
+      "A few times a day, Shepherd scans each ops teammate's Slack threads, meeting notes, PRs, and open Linear issues. When something looks stale or missing, it DMs them in Slack with suggested updates, links to the source, and Yes, No, or Edit buttons.",
     why:
-      "Most of the team's day-to-day work never made it into the tracker, so leadership couldn't see how much was getting done. An earlier attempt posted messages that were hard to read and hard to trust. Shepherd writes in plain English, shows its evidence, and never changes anything until the person clicks Yes.",
+      "Real work happens in Slack, meetings, and GitHub, not in project trackers, so Linear drifted out of date and leadership couldn't see what the team was actually shipping. Nobody wanted a bot silently rewriting their tickets, so Shepherd drafts the changes and waits for a click.",
     impact:
-      "The tracker stays current without anyone having to remember to update it, and every change still has a person behind it.",
+      "Linear reflects what the team is actually working on without manual ticket cleanup, and nothing changes without a human clicking Yes.",
     fill: "#1f44e8",
     markColor: "#ffffff",
     textColor: "#ffffff",
     bento: "xl",
     mark: { type: "stencil", src: "/projects/shepherd/stencil.png" },
     context:
-      "Freshpaint's operations team tracks its work in Linear, but much of what people actually do shows up only in meetings, Slack and GitHub, so most of it never reached the tracker. Leadership wanted visibility into how much work the team does and how many requests come in. A first attempt, a scheduled Claude skill, posted as a person so nobody got notified, referred to issues by codes with no links, and gave no way to tell whether it had read anything. It failed on readability and trust before anyone could judge its suggestions.",
+      "Freshpaint's operations team runs on Linear, but most daily work happens in Slack, meetings, and GitHub. Tickets went stale and leadership lacked a clean picture of throughput and incoming requests. An earlier scheduled-skill prototype posted as a user with unlinked issue codes, so nobody got pinged or trusted it.",
     build:
-      "A TypeScript service on one always-on Fly.io machine, with SQLite on a volume, because the Slack connection and the per-person scheduler have to stay up. Code collects each source (Slack, Granola meeting notes through its MCP server, GitHub pull requests and commits, and Linear) and keeps a link for every item, so every piece of evidence is real and every run logs what it read. A filter drops secrets and excluded customer content before anything reaches the model, and skips the run entirely if that exclusion list can't be read. One Claude call with structured output returns suggestions, each with a kind, a one-sentence reason, its evidence and a confidence, and code enforces the hard rules: only the person's own issues, Done only with a merged pull request or a clear statement that the work is finished, and never initiatives. A Slack bot in Socket Mode sends the suggestions as Yes, No and Edit cards. Only a click lets the Linear writer apply a change, after re-checking Linear's current state, and each suggestion applies at most once. Every decision is saved and fed back into later runs as examples. Raw message and meeting text is never stored, only links and short labels. People can also DM Shepherd: it answers questions from Linear with read-only tools and turns requests into cards that still need a click.",
+      "An always-on TypeScript service on Fly.io with SQLite on a persistent volume for the Slack Socket Mode connection and per-person schedules. Collectors pull Slack, Granola meeting notes via MCP, GitHub PRs and commits, and Linear issues while keeping source URLs attached. A pre-LLM filter strips secrets and excluded customer content, aborting the run if the exclusion list cannot be read. One structured-output Claude call proposes updates with confidence scores and citations, then deterministic code enforces guardrails: users only see their own issues, Done requires a merged PR or explicit completion, and initiatives are untouched. Clicking Yes re-checks Linear's live state and applies the edit once. Past approvals and rejections feed back as few-shot examples, and raw transcripts are never stored. Teammates can also DM Shepherd to query Linear or request edits through the same approval cards.",
     result:
-      "Deployed on Fly.io behind Freshpaint's internal sign-in. It sends morning briefs, midday and evening suggestions, Monday project-update proposals and done checks, and routes new work to Triage, all without writing to Linear until someone says Yes.",
+      "Live on Fly.io behind Freshpaint's internal sign-in. Sends morning briefs, midday and evening update cards, Monday project-update drafts, and Triage routing, with every Linear write gated behind a Slack button click.",
     tags: ["TypeScript", "Claude API", "Slack API", "SQLite"],
     links: [],
   },
